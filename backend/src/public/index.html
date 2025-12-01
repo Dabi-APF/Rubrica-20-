@@ -1,0 +1,52 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8" />
+  <title>Leche y Miel - Tu Repostería</title>
+  <style>
+    body{font-family: Arial, sans-serif; max-width:800px;margin:20px auto;padding:10px;}
+    .product{border:1px solid #ddd;padding:10px;margin:10px 0;}
+    button{padding:6px 10px;}
+  </style>
+</head>
+<body>
+  <h1>Leche y Miel - Tu Repostería</h1>
+  <p>Pequeña demo frontend que consume la API. Abre la consola para ver respuestas.</p>
+
+  <div id="products"></div>
+
+  <h3>Crear pedido de prueba</h3>
+  <label>Usuario ID (registro retorna id): <input id="userId" value="1" /></label><br/><br/>
+  <button id="createOrder">Crear pedido demo</button>
+
+  <script>
+    async function listProducts() {
+      const res = await fetch('/products');
+      const data = await res.json();
+      const container = document.getElementById('products');
+      container.innerHTML = '';
+      data.forEach(p => {
+        const div = document.createElement('div');
+        div.className = 'product';
+        div.innerHTML = `<strong>${p.name}</strong><p>${p.description || ''}</p><p>Precio: $${p.price}</p>`;
+        container.appendChild(div);
+      });
+    }
+
+    document.getElementById('createOrder').addEventListener('click', async ()=>{
+      const userId = Number(document.getElementById('userId').value || 1);
+      const res = await fetch('/products');
+      const products = await res.json();
+      if(!products.length) return alert('No hay productos. Crea algunos desde /products');
+      const p = products[0];
+      const order = { userId, items: [{ productId: p.id, name: p.name, qty: 1, price: p.price }], total: p.price };
+      const r = await fetch('/orders', { method: 'POST', headers: {'Content-Type':'application/json'}, body: JSON.stringify(order) });
+      const created = await r.json();
+      console.log('Orden creada:', created);
+      alert('Pedido creado con ID: '+created.id);
+    });
+
+    listProducts();
+  </script>
+</body>
+</html>
